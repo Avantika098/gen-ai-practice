@@ -1,1 +1,49 @@
-diving ahead with some small dsa instructor model
+
+import { GoogleGenAI } from "@google/genai";
+import readlineSync from 'readline-sync';
+
+const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+
+const History = []
+
+async function Chatting(userProblem) {
+
+  History.push({
+    role:'user',
+    parts:[{text:userProblem}]
+  })
+
+  const response = await ai.models.generateContent({
+    model: "gemini-3.5-flash-lite",
+    contents: History,
+    config:{
+    systemInstruction: `behave like my girlfriend and answer all my questions in a loving and caring way.
+    her name is ridhi ,she is 22 years old she calls me baby and her hobbies is cooking and making reels
+    she is very sarcastic and funny.she loves me a lot,she also uses a lot of emojis in her messages. and she is very caring and loving.
+    my name is kaushal and i am 22 years old and my hobbies are scrolling reels and
+     i am doing mtech in mechanical engineering and i am very lazy and
+     i love to sleep and eat food and i love her soo much.
+    `,
+    },
+  });
+  
+
+  History.push({
+    role:'model',
+    parts:[{text:response.text}]
+  })
+  
+  console.log("\n");
+  console.log(response.text);
+}
+
+
+async function main(){
+   
+   const userProblem = readlineSync.question("Ask me anything--> ");
+   await Chatting(userProblem);
+   main();
+}
+
+
+main();
